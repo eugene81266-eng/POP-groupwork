@@ -129,4 +129,36 @@ let smiley =
       "................";
       "................" ]
 
-let () = display (new raw_image smiley)
+class pixel_counter (pixels : pixel list list) =
+  object (self)
+    inherit raw_image pixels as super
+    val original = pixels
+    method private changed = 
+      List.fold_left2
+      (
+        fun acc orig_row row ->
+          acc + List.length (List.filter (fun b -> b) (List.map2 (<>) orig_row row))
+      )
+      0 original rows
+    
+    method! toggle r c =
+      super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed
+  end
+
+let rle_encode (row : 'a list) : (int * 'a) list =
+  List.fold_right
+    (
+      fun x acc ->
+        match acc with
+        | (count, pixel) :: rest when x = pixel -> (count + 1, pixel) :: rest
+        | _ -> (1, x) :: acc
+    )
+    row []
+
+class rle_image
+  object (self)
+      inherit image as super
+      
+
+
+let () = display (new rle_image smiley)
