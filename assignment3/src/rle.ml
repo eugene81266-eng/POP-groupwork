@@ -1,1 +1,3 @@
-sync test
+sync test. 
+
+let rle_encode (as : int)
