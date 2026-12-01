@@ -145,7 +145,7 @@ class pixel_counter (pixels : pixel list list) =
       super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed
   end
 
-let rle_encode (row : 'a list) : (int * 'a) list =
+(* let rle_encode (row : 'a list) : (int * 'a) list =
   List.fold_right
     (
       fun x acc ->
@@ -158,7 +158,7 @@ let rle_encode (row : 'a list) : (int * 'a) list =
 class rle_image
   object (self)
       inherit image as super
-      
+       *)
 
 
-let () = display (new rle_image smiley)
+let () = display (new pixel_counter smiley)
