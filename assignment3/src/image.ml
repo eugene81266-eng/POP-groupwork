@@ -144,8 +144,8 @@ class pixel_counter (pixels : pixel list list) =
     (*
 OBS Skal måske fjernes, da vi har en counter i det graphics window'et
     *)
-    method! toggle r c =
-      super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed
+    (* method! toggle r c =
+      super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed *)
 
     method! draw =
   super#draw;
@@ -155,7 +155,7 @@ OBS Skal måske fjernes, da vi har en counter i det graphics window'et
   end
 
 
-(*
+
 let rle_encode (row : 'a list) : (int * 'a) list =
   List.fold_right
     (
@@ -166,11 +166,13 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
-class rle_image =
+(* class rle_image =
   object (self)
-      inherit image as super
-
-*)
+      inherit image as super *)
 
 
-let () = display (new pixel_counter smiley)
+
+ let () = display (new pixel_counter smiley) 
+
+
+let () = rle_encode (List.fold_left (fun list x -> list @ x ) [] a#to_rows)
