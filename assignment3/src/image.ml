@@ -172,7 +172,12 @@ let rle_encode (row : 'a list) : (int * 'a) list =
 
 
 
- let () = display (new pixel_counter smiley) 
+ (* let () = display (new pixel_counter smiley)  *)
+
+ (* 
+ call in termina
+ let a = new raw_image smiley;;
+encode a;; *)
 
 
-let () = rle_encode (List.fold_left (fun list x -> list @ x ) [] a#to_rows)
+let encode lst = rle_encode (List.fold_left (fun list x -> list @ x ) [] lst#to_rows)
