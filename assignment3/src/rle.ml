@@ -12,6 +12,19 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
+
+let rec rle_decode (code: (int*'a) list) : 'a list = 
+  let lykke count color =
+  let i = ref 0 in
+  let initiate = ref [] in
+  while !i < count do 
+  initiate := color :: !initiate ;
+  incr i; done; !initiate
+in
+match code with
+| [] -> []
+| (x,y) :: tl ->  lykke x y @ rle_decode tl
+
 (* 
 
 val rle_encode : 'a list -> (int * 'a) list
