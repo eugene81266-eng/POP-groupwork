@@ -140,11 +140,22 @@ class pixel_counter (pixels : pixel list list) =
           acc + List.length (List.filter (fun b -> b) (List.map2 (<>) orig_row row))
       )
       0 original rows
-    
+
+    (*
+OBS Skal måske fjernes, da vi har en counter i det graphics window'et
+    *)
     method! toggle r c =
       super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed
+
+    method! draw =
+  super#draw;
+  G.set_color G.black;
+  G.moveto margin (margin + self#height * cell + 20);
+  G.draw_string ("Changed pixels: " ^ string_of_int self#changed)
   end
 
+  
+(*
 let rle_encode (row : 'a list) : (int * 'a) list =
   List.fold_right
     (
@@ -155,10 +166,12 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
-class rle_image
+class rle_image =
   object (self)
       inherit image as super
       
+*)
 
 
-let () = display (new rle_image smiley)
+
+let () = display (new pixel_counter smiley)
