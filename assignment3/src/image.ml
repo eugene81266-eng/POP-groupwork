@@ -129,20 +129,20 @@ let smiley =
       "................";
       "................" ]
 
-class pixel_counter (pixels : pixel list list) =
+class virtual pixel_counter (pixels : pixel list list) =
   object (self)
-    inherit raw_image pixels as super
+    inherit image (width_of pixels) (List.length pixels) as super
     val original = pixels
-    method private changed = 
+    method private changed =
       List.fold_left2
-      (
-        fun acc orig_row row ->
-          acc + List.length (List.filter (fun b -> b) (List.map2 (<>) orig_row row))
-      )
-      0 original rows
+        (fun acc orig_row row ->
+          acc + List.length (List.filter (fun b -> b) (List.map2 (<>) orig_row row)))
+        0 original self#to_rows
     
-    method! toggle r c =
-      super#toggle r c; Printf.printf "Changed pixels: %d\n%!" self#changed
+        method! draw = super#draw;
+      G.set_color G.black;
+      G.moveto margin (margin + (self#height * cell));
+      G.draw_string (Printf.sprintf "Changed pixels: %d!" self#changed)
   end
 
 let rle_encode (row : 'a list) : (int * 'a) list =
@@ -155,10 +155,24 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
-class rle_image
+class rle_image (pixels : pixel list list) =
   object (self)
-      inherit image as super
-      
+    inherit pixel_counter pixels
+    val mutable rows : (int * pixel) list list = List.map rle_encode pixels
 
+    method get r c =
+      let rec find c = function
+        | [] -> invalid_arg "rle_image: get"
+        | (n, p) :: rest -> if c < n then p else find (c - n) rest
+      in
+      find c (List.nth rows r)
+
+    method set r c p =
+      let row = List.init self#width (fun i -> if i = c then p else self#get r i) in
+      rows <- replace_nth r (rle_encode row) rows
+
+    method to_rows =
+      List.init self#height (fun r -> List.init self#width (fun c -> self#get r c))
+  end
 
 let () = display (new rle_image smiley)
