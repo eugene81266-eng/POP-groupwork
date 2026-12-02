@@ -129,22 +129,26 @@ let smiley =
       "................";
       "................" ]
 
-class virtual pixel_counter (pixels : pixel list list) =
+class virtual pixel_counter (start_pixels : pixel list list) =
   object (self)
-    inherit image (width_of pixels) (List.length pixels) as super
-    val original = pixels
-    method private changed =
+    inherit image (width_of start_pixels) (List.length start_pixels) as super
+    val original_rows = start_pixels
+
+    method private changed_count =
       List.fold_left2
-        (fun acc orig_row row ->
-          acc + List.length (List.filter (fun b -> b) (List.map2 (<>) orig_row row)))
-        0 original self#to_rows
-    
-        method! draw = super#draw;
+        (fun total original_row current_row ->
+           let differs = List.map2 (<>) original_row current_row in
+           total + List.length (List.filter (fun is_different -> is_different) differs))
+        0 original_rows self#to_rows
+
+    method! draw =
+      super#draw;
       G.set_color G.black;
-      G.moveto margin (margin + (self#height * cell));
-      G.draw_string (Printf.sprintf "Changed pixels: %d!" self#changed)
+      G.moveto margin (margin + (self#height * cell) + 12);
+      G.draw_string (Printf.sprintf "Changed pixels: %d" self#changed_count)
   end
 
+(* Encodes the pixels (is setup to take polymorphic input, copied from rle.ml) *)
 let rle_encode (row : 'a list) : (int * 'a) list =
   List.fold_right
     (
@@ -155,24 +159,36 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
-class rle_image (pixels : pixel list list) =
+    (* An image is stored as runs, e.g. "..###" is [(2, White); (3, Black)].
+    Only get, set and to_rows is written here; everything else is inherited. *)
+class rle_image (start_pixels : pixel list list) =
   object (self)
-    inherit pixel_counter pixels
-    val mutable rows : (int * pixel) list list = List.map rle_encode pixels
+    inherit pixel_counter start_pixels
+    (* One list of runs per row *)
+    val mutable encoded_rows : (int * pixel) list list = List.map rle_encode start_pixels
 
-    method get r c =
-      let rec find c = function
+    (* Finds the pixel by skipping whole runs until the column is inside one *)
+    method private get row_index col_index =
+      let rec find col runs =
+        match runs with
         | [] -> invalid_arg "rle_image: get"
-        | (n, p) :: rest -> if c < n then p else find (c - n) rest
+        | (run_length, run_pixel) :: _ when col < run_length -> run_pixel
+        | (run_length, _) :: later_runs -> find (col - run_length) later_runs
       in
-      find c (List.nth rows r)
-
-    method set r c p =
-      let row = List.init self#width (fun i -> if i = c then p else self#get r i) in
-      rows <- replace_nth r (rle_encode row) rows
-
-    method to_rows =
-      List.init self#height (fun r -> List.init self#width (fun c -> self#get r c))
+      find col_index (List.nth encoded_rows row_index)
+    (* Rebuilds the row with the new pixel and encodes it again. *)
+    method private set row_index col_index new_pixel =
+      let new_row =
+        List.init self#width (fun col ->
+            if col = col_index then new_pixel else self#get row_index col)
+      in
+      encoded_rows <- replace_nth row_index (rle_encode new_row) encoded_rows
+      
+    (* Returns the imagine as a plain (pixel list) list, e.g [(2, White); (3, Black) turns to: [White; White; Black; Black; Black].
+    It calls get for every cell instead of decoding the runs separately. *)
+    method private to_rows =
+      List.init self#height (fun row_index ->
+          List.init self#width (fun col_index -> self#get row_index col_index))
   end
 
 let () = display (new rle_image smiley)
