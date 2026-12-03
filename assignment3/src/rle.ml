@@ -18,8 +18,4 @@ val rle_encode : 'a list -> (int * 'a) list
 
 //Short description here//
 
-val rle_decode : (int * 'a) list -> 'a list
-
-//Short description here//
-
 *)
