@@ -199,7 +199,7 @@ class rle_image (start_pixels : pixel list list) =
       encoded_rows <- replace_nth row_index (rle_encode new_row) encoded_rows
       
     (* Returns the imagine as a plain (pixel list) list, e.g [(2, White); (3, Black) turns to: [White; White; Black; Black; Black].
-    It calls get for every cell instead of decoding the runs separately. *)
+    It calls rle_decode to decode the rows *)
     method private to_rows =
       List.map rle_decode encoded_rows
 
