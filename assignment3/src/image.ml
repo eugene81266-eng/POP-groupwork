@@ -159,6 +159,20 @@ let rle_encode (row : 'a list) : (int * 'a) list =
     )
     row []
 
+let rec rle_decode (code: (int*'a) list) : 'a list = 
+  let lykke count color =
+  let i = ref 0 in
+  let initiate = ref [] in
+  while !i < count do 
+  initiate := color :: !initiate ;
+  incr i; done; !initiate
+in
+match code with
+| [] -> []
+| (x,y) :: tl ->  lykke x y @ rle_decode tl
+
+
+
     (* An image is stored as runs, e.g. "..###" is [(2, White); (3, Black)].
     Only get, set and to_rows is written here; everything else is inherited. *)
 class rle_image (start_pixels : pixel list list) =
@@ -187,8 +201,8 @@ class rle_image (start_pixels : pixel list list) =
     (* Returns the imagine as a plain (pixel list) list, e.g [(2, White); (3, Black) turns to: [White; White; Black; Black; Black].
     It calls get for every cell instead of decoding the runs separately. *)
     method private to_rows =
-      List.init self#height (fun row_index ->
-          List.init self#width (fun col_index -> self#get row_index col_index))
+      List.map rle_decode encoded_rows
+
   end
 
 let () = display (new rle_image smiley)
