@@ -1,0 +1,10 @@
+I used GenAI for LaTeX and compiling/bug fixing questions: (Claude sonnet 5.5 on medium)
+
+"How do i compile these following files, to run the test?"
+    Had rle.ml & rle_test.ml attached.
+
+"I got this error compiling and running the test file, what steps can i take to adress it?"
+    Picture attached of error.
+
+"My text is overflowing into the margins, how do i fix it?"
+    Had a picture attached of the text overflowing.
